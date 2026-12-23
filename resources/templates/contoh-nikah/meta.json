@@ -1,0 +1,17 @@
+{
+  "name": "Contoh Nikah (Dasar)",
+  "type": "Pernikahan",
+  "fields": [
+    {"key": "mempelai_pria",   "label": "Nama mempelai pria",   "type": "text"},
+    {"key": "mempelai_wanita", "label": "Nama mempelai wanita", "type": "text"},
+    {"key": "tanggal",         "label": "Tanggal acara",        "type": "date"},
+    {"key": "jam",             "label": "Jam mulai",            "type": "time"},
+    {"key": "tempat",          "label": "Nama tempat",          "type": "text"},
+    {"key": "alamat",          "label": "Alamat lengkap",       "type": "textarea"},
+    {"key": "maps_url",        "label": "Link Google Maps",     "type": "url"},
+    {"key": "sambutan",        "label": "Kata sambutan",        "type": "textarea"},
+    {"key": "cover_foto",      "label": "Link foto cover",      "type": "image"},
+    {"key": "galeri",          "label": "Galeri foto",          "type": "list"},
+    {"key": "musik",           "label": "Link musik (mp3)",     "type": "audio"}
+  ]
+}

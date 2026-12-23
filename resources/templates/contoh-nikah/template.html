@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undangan {{mempelai_pria}} &amp; {{mempelai_wanita}}</title>
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 Georgia, serif; color: #3b2f2a; background: #fbf6f1; text-align: center; }
+  body.locked { overflow: hidden; }
+  section { padding: 70px 22px; max-width: 560px; margin: 0 auto; }
+  h1, h2 { font-weight: normal; margin: 0 0 14px; }
+  h1 { font-size: 2.4rem; }
+  #cover { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center;
+           justify-content: center; color: #fff; background: #5b3b2e center/cover; padding: 24px; }
+  #cover::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+  #cover > * { position: relative; }
+  #cover button, form button { background: #b07a5b; color: #fff; border: 0; padding: 12px 26px; border-radius: 30px; font: inherit; cursor: pointer; }
+  .count { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+  .count div { background: #fff; border-radius: 12px; padding: 12px 14px; min-width: 66px; box-shadow: 0 2px 8px #0001; }
+  .count b { display: block; font-size: 1.6rem; }
+  .swiper-slide img { width: 100%; height: 320px; object-fit: cover; border-radius: 14px; }
+  a.btn { display: inline-block; margin-top: 12px; background: #b07a5b; color: #fff; padding: 10px 22px; border-radius: 30px; text-decoration: none; }
+  form { display: grid; gap: 10px; text-align: left; }
+  input, select, textarea { padding: 10px; border: 1px solid #d8c9bd; border-radius: 8px; font: inherit; width: 100%; }
+  .ucapan { background: #fff; border-radius: 10px; padding: 10px 14px; margin-top: 10px; text-align: left; }
+  .ucapan p { margin: 4px 0 0; }
+  #music { position: fixed; right: 14px; bottom: 14px; z-index: 50; width: 44px; height: 44px; border-radius: 50%;
+           border: 0; background: #b07a5b; color: #fff; display: none; cursor: pointer; }
+</style>
+</head>
+<body class="locked">
+
+<div id="cover" style="background-image:url('{{cover_foto}}')">
+  <p data-g>Undangan Pernikahan</p>
+  <h1 data-g>{{mempelai_pria}} &amp; {{mempelai_wanita}}</h1>
+  <p data-g>Kepada Yth.<br><b>{{guest}}</b></p>
+  <button id="open" data-g>Buka Undangan</button>
+</div>
+
+<section data-aos="fade-up">
+  <h2>{{mempelai_pria}} &amp; {{mempelai_wanita}}</h2>
+  <p>{{sambutan}}</p>
+</section>
+
+<section data-aos="fade-up">
+  <h2>{{tanggal}}</h2>
+  <p>Pukul {{jam}} WIB</p>
+  <div class="count" id="count" data-to="{{countdown_iso}}">
+    <div><b id="cd">0</b>Hari</div><div><b id="ch">0</b>Jam</div><div><b id="cm">0</b>Menit</div><div><b id="cs">0</b>Detik</div>
+  </div>
+</section>
+
+<section data-aos="fade-up">
+  <h2>{{tempat}}</h2>
+  <p>{{alamat}}</p>
+  <a class="btn" href="{{maps_url}}" target="_blank" rel="noopener">Buka Google Maps</a>
+</section>
+
+<section id="galeri" data-aos="zoom-in">
+  <h2>Galeri</h2>
+  <div class="swiper"><div class="swiper-wrapper">{{galeri_slides}}</div><div class="swiper-pagination"></div></div>
+</section>
+
+<section id="rsvp" data-aos="fade-up">
+  <h2>RSVP &amp; Ucapan</h2>
+  <form method="post" action="{{rsvp_action}}">
+    {{csrf}}
+    <input name="name" placeholder="Nama" value="{{guest}}" required>
+    <select name="status"><option value="hadir">Hadir</option><option value="tidak">Tidak hadir</option><option value="ragu">Masih ragu</option></select>
+    <input name="guests" type="number" min="1" max="20" value="1" placeholder="Jumlah tamu">
+    <textarea name="message" rows="3" placeholder="Ucapan &amp; doa"></textarea>
+    <button>Kirim</button>
+  </form>
+  {{ucapan}}
+</section>
+
+<audio id="audio" src="{{musik}}" loop></audio>
+<button id="music" title="Musik">♪</button>
+
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+  // Cover: animasi masuk (GSAP), lalu terbuka
+  gsap.from('#cover [data-g]', { y: 30, opacity: 0, duration: .9, stagger: .2, ease: 'power2.out' });
+  const audio = document.getElementById('audio'), mbtn = document.getElementById('music');
+  document.getElementById('open').onclick = () => {
+    gsap.to('#cover', { yPercent: -100, duration: 1.1, ease: 'power3.inOut', onComplete: () => {
+      document.getElementById('cover').remove(); document.body.classList.remove('locked'); AOS.refresh();
+    }});
+    if (audio.getAttribute('src')) { audio.play().catch(() => {}); mbtn.style.display = 'block'; }
+  };
+  mbtn.onclick = () => audio.paused ? audio.play() : audio.pause();
+
+  AOS.init({ duration: 800, once: true });
+
+  // Galeri: sembunyikan kalau kosong
+  if (document.querySelector('#galeri .swiper-slide')) {
+    new Swiper('#galeri .swiper', { loop: true, autoplay: { delay: 3500 }, pagination: { el: '.swiper-pagination', clickable: true } });
+  } else document.getElementById('galeri').remove();
+
+  // Hitung mundur
+  const to = new Date(document.getElementById('count').dataset.to).getTime();
+  if (isNaN(to)) document.getElementById('count').remove(); else setInterval(() => {
+    let s = Math.max(0, Math.floor((to - Date.now()) / 1000));
+    cd.textContent = Math.floor(s / 86400); ch.textContent = Math.floor(s % 86400 / 3600);
+    cm.textContent = Math.floor(s % 3600 / 60); cs.textContent = s % 60;
+  }, 1000);
+</script>
+</body>
+</html>
