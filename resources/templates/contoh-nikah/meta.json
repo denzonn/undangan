@@ -2,16 +2,73 @@
   "name": "Contoh Nikah (Dasar)",
   "type": "Pernikahan",
   "fields": [
-    {"key": "mempelai_pria",   "label": "Nama mempelai pria",   "type": "text"},
-    {"key": "mempelai_wanita", "label": "Nama mempelai wanita", "type": "text"},
-    {"key": "tanggal",         "label": "Tanggal acara",        "type": "date"},
-    {"key": "jam",             "label": "Jam mulai",            "type": "time"},
-    {"key": "tempat",          "label": "Nama tempat",          "type": "text"},
-    {"key": "alamat",          "label": "Alamat lengkap",       "type": "textarea"},
-    {"key": "maps_url",        "label": "Link Google Maps",     "type": "url"},
-    {"key": "sambutan",        "label": "Kata sambutan",        "type": "textarea"},
-    {"key": "cover_foto",      "label": "Link foto cover",      "type": "image"},
-    {"key": "galeri",          "label": "Galeri foto",          "type": "list"},
-    {"key": "musik",           "label": "Link musik (mp3)",     "type": "audio"}
-  ]
+    {
+      "key": "mempelai_pria",
+      "label": "Nama mempelai pria",
+      "type": "text"
+    },
+    {
+      "key": "mempelai_wanita",
+      "label": "Nama mempelai wanita",
+      "type": "text"
+    },
+    {
+      "key": "tanggal",
+      "label": "Tanggal acara",
+      "type": "date"
+    },
+    {
+      "key": "jam",
+      "label": "Jam mulai",
+      "type": "time"
+    },
+    {
+      "key": "tempat",
+      "label": "Nama tempat",
+      "type": "text"
+    },
+    {
+      "key": "alamat",
+      "label": "Alamat lengkap",
+      "type": "textarea"
+    },
+    {
+      "key": "maps_url",
+      "label": "Link Google Maps",
+      "type": "url"
+    },
+    {
+      "key": "sambutan",
+      "label": "Kata sambutan",
+      "type": "textarea"
+    },
+    {
+      "key": "cover_foto",
+      "label": "Link foto cover",
+      "type": "image"
+    },
+    {
+      "key": "galeri",
+      "label": "Galeri foto",
+      "type": "list"
+    },
+    {
+      "key": "musik",
+      "label": "Link musik (mp3)",
+      "type": "audio"
+    }
+  ],
+  "sample": {
+    "mempelai_pria": "Budi",
+    "mempelai_wanita": "Sari",
+    "tanggal": "2027-02-14",
+    "jam": "09:00",
+    "tempat": "Gedung Serbaguna Melati",
+    "alamat": "Jl. Mawar No. 10, Kota Contoh",
+    "maps_url": "https://maps.google.com/?q=Monas+Jakarta",
+    "sambutan": "Dengan memohon rahmat Tuhan, kami mengundang Anda untuk hadir di hari bahagia kami.",
+    "cover_foto": "https://picsum.photos/seed/contoh-nikah/800/1400",
+    "galeri": "https://picsum.photos/seed/c1/800/600\nhttps://picsum.photos/seed/c2/800/600\nhttps://picsum.photos/seed/c3/800/600",
+    "musik": ""
+  }
 }

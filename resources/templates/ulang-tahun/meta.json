@@ -1,0 +1,30 @@
+{
+  "name": "Ulang Tahun Ceria",
+  "type": "Ulang Tahun",
+  "fields": [
+    {"key": "nama",       "label": "Nama yang berulang tahun", "type": "text"},
+    {"key": "umur",       "label": "Umur (angka)",             "type": "text"},
+    {"key": "tema",       "label": "Tema pesta",               "type": "text"},
+    {"key": "sambutan",   "label": "Kata-kata undangan",       "type": "textarea"},
+    {"key": "tanggal",    "label": "Tanggal acara",            "type": "date"},
+    {"key": "jam",        "label": "Jam mulai",                "type": "time"},
+    {"key": "tempat",     "label": "Nama tempat",              "type": "text"},
+    {"key": "alamat",     "label": "Alamat lengkap",           "type": "textarea"},
+    {"key": "maps_url",   "label": "Link Google Maps",         "type": "url"},
+    {"key": "dresscode",  "label": "Dress code (opsional)",    "type": "text"},
+    {"key": "cover_foto", "label": "Link foto utama",          "type": "image"},
+    {"key": "galeri",     "label": "Galeri foto",              "type": "list"},
+    {"key": "musik",      "label": "Link musik (mp3)",         "type": "audio"}
+  ],
+  "sample": {
+    "nama": "Kayla", "umur": "7", "tema": "Putri Duyung",
+    "sambutan": "Ayo rayakan hari spesial Kayla bersama kami! Ada permainan seru, kue besar, dan banyak kejutan.",
+    "tanggal": "2027-03-20", "jam": "15:00",
+    "tempat": "Taman Bermain Pelangi", "alamat": "Jl. Kenanga No. 7, Kota Contoh",
+    "maps_url": "https://maps.google.com/?q=Monas+Jakarta",
+    "dresscode": "Warna biru & tosca",
+    "cover_foto": "https://picsum.photos/seed/kayla/600/600",
+    "galeri": "https://picsum.photos/seed/b1/800/600\nhttps://picsum.photos/seed/b2/800/600\nhttps://picsum.photos/seed/b3/800/600",
+    "musik": ""
+  }
+}

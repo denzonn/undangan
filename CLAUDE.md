@@ -13,11 +13,11 @@ Dokumentasi: [docs/roadmap.md](docs/roadmap.md) (rencana & status), [docs/archit
 - Belum ada akun/login (sengaja ditunda). Akses kelola lewat token rahasia di URL.
 
 ## Struktur
-- `routes/web.php`: semua route. Route `/{slug}` harus paling bawah.
-- `app/Http/Controllers/InvitationController.php`: beranda, form buat, simpan, kelola, tampil undangan. `RsvpController.php`: simpan RSVP.
+- `routes/web.php`: semua route. Route `/{slug}` harus paling bawah (setelah `/preview/{template}`).
+- `app/Http/Controllers/InvitationController.php`: beranda (pilih template + thumbnail), form buat, simpan, kelola, tampil undangan, `preview` (data `sample`, tanpa simpan). `RsvpController.php`: simpan RSVP.
 - `app/Support/Templates.php`: baca template, `clean()` per tipe field, `render()` ganti `{{penanda}}`.
 - `app/Models/{Invitation,Rsvp}.php` + `database/migrations/`.
-- `resources/templates/<id>/{meta.json,template.html}`: satu folder = satu template.
+- `resources/templates/<id>/{meta.json,template.html}`: satu folder = satu template; `meta.json` memuat `fields` dan `sample` (data contoh untuk `/preview/{id}`).
 - `resources/views/`: halaman aplikasi (Blade + Tailwind).
 - `config/undangan.php`: daftar slug yang dilarang (`reserved`).
 

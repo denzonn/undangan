@@ -59,6 +59,16 @@ class InvitationController extends Controller
         return view('kelola', ['inv' => $inv, 'rsvps' => $inv->rsvps()->latest('id')->get()]);
     }
 
+    /** Contoh template dengan data sample; tidak menyimpan apa pun. */
+    public function preview(string $template)
+    {
+        $all = Templates::all();
+        abort_unless(isset($all[$template]), 404);
+        $inv = new Invitation(['slug' => 'preview', 'template' => $template, 'data' => Templates::sample($all[$template])]);
+
+        return Templates::render($inv, 'Nama Tamu', true);
+    }
+
     public function show(Request $request, string $slug)
     {
         $inv = Invitation::where('slug', $slug)->firstOrFail();

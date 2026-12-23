@@ -11,10 +11,10 @@ Status: ✅ selesai · 🔜 berikutnya · ⏳ nanti · 💤 ditunda (belum diput
 - [x] Halaman kelola lewat token rahasia (`/kelola/{token}`): link per tamu + tombol WhatsApp, rekap RSVP
 - [x] Template contoh: Nikah (AOS + Swiper + GSAP, hitung mundur, musik)
 
-## Fase 2: Template 🔜
-- [ ] Pemilik mengirim HTML desain, diubah jadi template (lihat `template-guide.md`)
-- [ ] Template nikah #2, ulang tahun, acara umum/rapat
-- [ ] Halaman pilih template dengan thumbnail/preview
+## Fase 2: Template ✅
+- [ ] Pemilik mengirim HTML desain, diubah jadi template (lihat `template-guide.md`): proses berkelanjutan, tetap terbuka
+- [x] Template nikah #2 (`nikah-elegan`), ulang tahun, acara umum/rapat (tipe field baru `agenda`)
+- [x] Halaman pilih template dengan thumbnail/preview (`/preview/{template}` memakai data `sample`)
 
 ## Fase 3: Kenyamanan pengguna ⏳
 - [ ] Upload foto/musik langsung (sekarang masih tempel link)

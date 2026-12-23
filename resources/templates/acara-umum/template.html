@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undangan {{judul}}</title>
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<style>
+  :root { --navy: #14213d; --accent: #2563eb; --soft: #eef2f8; --line: #d9e0ec; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1f2937; background: #fff; }
+  body.locked { overflow: hidden; }
+  h1, h2 { margin: 0; line-height: 1.2; color: var(--navy); }
+  h2 { font-size: 1.5rem; margin-bottom: 14px; }
+  section { padding: 52px 22px; max-width: 600px; margin: 0 auto; }
+  .alt { background: var(--soft); max-width: none; }
+  .alt > .in { max-width: 600px; margin: 0 auto; }
+  .tag { display: inline-block; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+  #cover { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; justify-content: flex-end; text-align: left;
+           color: #fff; background: var(--navy) center/cover; padding: 32px 26px 48px; }
+  #cover::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(20,33,61,.3), rgba(20,33,61,.92)); }
+  #cover > * { position: relative; margin: 6px 0; }
+  #cover h1 { color: #fff; font-size: 2.4rem; }
+  .btn, form button, #open { display: inline-block; background: var(--accent); color: #fff; border: 0; padding: 12px 26px; border-radius: 8px;
+         font-weight: 600; font-size: 1rem; font-family: inherit; text-decoration: none; cursor: pointer; margin-top: 12px; }
+  #open { align-self: flex-start; }
+  .info { display: grid; gap: 12px; }
+  .info div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .info small { display: block; color: #6b7280; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+  .count { display: flex; gap: 10px; margin-top: 18px; }
+  .count div { flex: 1; background: var(--navy); color: #fff; border-radius: 10px; padding: 10px 4px; text-align: center; font-size: .75rem; }
+  .count b { display: block; font-size: 1.6rem; }
+  .agenda-item { display: flex; gap: 16px; padding: 12px 0 12px 18px; border-left: 2px solid var(--accent); position: relative; }
+  .agenda-item::before { content: ""; position: absolute; left: -6px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .agenda-item b { min-width: 56px; color: var(--accent); }
+  .swiper-slide img { width: 100%; height: 280px; object-fit: cover; border-radius: 12px; }
+  form { display: grid; gap: 10px; }
+  input, select, textarea { padding: 11px; border: 1px solid var(--line); border-radius: 8px; font: inherit; width: 100%; background: #fff; }
+  .ucapan { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
+  .ucapan p { margin: 4px 0 0; }
+  #music { position: fixed; right: 14px; bottom: 14px; z-index: 50; width: 44px; height: 44px; border-radius: 50%; border: 0;
+           background: var(--accent); color: #fff; display: none; cursor: pointer; }
+</style>
+</head>
+<body class="locked">
+
+<div id="cover" style="background-image:url('{{cover_foto}}')">
+  <span class="tag" style="color:#93c5fd" data-g>Undangan</span>
+  <h1 data-g>{{judul}}</h1>
+  <p data-g>Diselenggarakan oleh {{penyelenggara}}</p>
+  <p data-g>Kepada Yth.<br><b>{{guest}}</b></p>
+  <button id="open" data-g>Buka Undangan</button>
+</div>
+
+<section data-aos="fade-up">
+  <span class="tag">Tentang Acara</span>
+  <h2>{{judul}}</h2>
+  <p style="white-space:pre-line">{{deskripsi}}</p>
+</section>
+
+<section class="alt"><div class="in" data-aos="fade-up">
+  <span class="tag">Waktu &amp; Tempat</span>
+  <div class="info">
+    <div><small>Tanggal</small><b>{{tanggal}}</b></div>
+    <div><small>Waktu</small><b>{{jam}} WIB</b></div>
+    <div><small>Lokasi</small><b>{{tempat}}</b><br>{{alamat}}</div>
+  </div>
+  <div class="count" id="count" data-to="{{countdown_iso}}">
+    <div><b id="cd">0</b>Hari</div><div><b id="ch">0</b>Jam</div><div><b id="cm">0</b>Menit</div><div><b id="cs">0</b>Detik</div>
+  </div>
+  <a class="btn" href="{{maps_url}}" target="_blank" rel="noopener">Buka Google Maps</a>
+</div></section>
+
+<section id="agenda" data-aos="fade-up">
+  <span class="tag">Rundown</span>
+  <h2>Susunan Acara</h2>
+  <div style="margin-left:6px">{{rundown_agenda}}</div>
+</section>
+
+<section id="galeri" class="alt"><div class="in" data-aos="zoom-in">
+  <span class="tag">Dokumentasi</span>
+  <h2>Galeri</h2>
+  <div class="swiper"><div class="swiper-wrapper">{{galeri_slides}}</div><div class="swiper-pagination"></div></div>
+</div></section>
+
+<section id="rsvp" data-aos="fade-up">
+  <span class="tag">Konfirmasi</span>
+  <h2>Konfirmasi Kehadiran</h2>
+  <form method="post" action="{{rsvp_action}}">
+    {{csrf}}
+    <input name="name" placeholder="Nama" value="{{guest}}" required>
+    <select name="status"><option value="hadir">Hadir</option><option value="tidak">Tidak hadir</option><option value="ragu">Masih ragu</option></select>
+    <input name="guests" type="number" min="1" max="20" value="1" placeholder="Jumlah peserta">
+    <textarea name="message" rows="3" placeholder="Pesan / pertanyaan"></textarea>
+    <button>Kirim</button>
+  </form>
+  {{ucapan}}
+  <p id="kontak" style="margin-top:24px;color:#6b7280">{{kontak}}</p>
+</section>
+
+<audio id="audio" src="{{musik}}" loop></audio>
+<button id="music" title="Musik">&#9834;</button>
+
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+  gsap.from('#cover [data-g]', { y: 24, opacity: 0, duration: .7, stagger: .14, ease: 'power2.out' });
+  const audio = document.getElementById('audio'), mbtn = document.getElementById('music');
+  document.getElementById('open').onclick = () => {
+    gsap.to('#cover', { opacity: 0, duration: .7, onComplete: () => {
+      document.getElementById('cover').remove(); document.body.classList.remove('locked'); AOS.refresh();
+    }});
+    if (audio.getAttribute('src')) { audio.play().catch(() => {}); mbtn.style.display = 'block'; }
+  };
+  mbtn.onclick = () => audio.paused ? audio.play() : audio.pause();
+  AOS.init({ duration: 700, once: true });
+
+  // Sembunyikan bagian kosong
+  document.querySelectorAll('a.btn[href=""]').forEach(a => a.remove());
+  if (!document.getElementById('kontak').textContent.trim()) document.getElementById('kontak').remove();
+  if (!document.querySelector('#agenda .agenda-item')) document.getElementById('agenda').remove();
+  if (document.querySelector('#galeri .swiper-slide')) {
+    new Swiper('#galeri .swiper', { loop: true, autoplay: { delay: 3500 }, pagination: { el: '.swiper-pagination', clickable: true } });
+  } else document.getElementById('galeri').remove();
+
+  const to = new Date(document.getElementById('count').dataset.to).getTime();
+  if (isNaN(to)) document.getElementById('count').remove(); else setInterval(() => {
+    let s = Math.max(0, Math.floor((to - Date.now()) / 1000));
+    cd.textContent = Math.floor(s / 86400); ch.textContent = Math.floor(s % 86400 / 3600);
+    cm.textContent = Math.floor(s % 3600 / 60); cs.textContent = s % 60;
+  }, 1000);
+</script>
+</body>
+</html>

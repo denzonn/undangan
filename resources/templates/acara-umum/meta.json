@@ -1,0 +1,31 @@
+{
+  "name": "Acara Umum (Rapat, Seminar, Reuni)",
+  "type": "Acara",
+  "fields": [
+    {"key": "judul",        "label": "Judul acara",               "type": "text"},
+    {"key": "penyelenggara","label": "Penyelenggara",             "type": "text"},
+    {"key": "deskripsi",    "label": "Deskripsi acara",           "type": "textarea"},
+    {"key": "tanggal",      "label": "Tanggal acara",             "type": "date"},
+    {"key": "jam",          "label": "Jam mulai",                 "type": "time"},
+    {"key": "tempat",       "label": "Nama tempat",               "type": "text"},
+    {"key": "alamat",       "label": "Alamat lengkap",            "type": "textarea"},
+    {"key": "maps_url",     "label": "Link Google Maps",          "type": "url"},
+    {"key": "rundown",      "label": "Rundown (satu baris: 09:00 | Pembukaan)", "type": "agenda"},
+    {"key": "kontak",       "label": "Kontak panitia (opsional)", "type": "text"},
+    {"key": "cover_foto",   "label": "Link foto/banner",          "type": "image"},
+    {"key": "galeri",       "label": "Galeri foto",               "type": "list"},
+    {"key": "musik",        "label": "Link musik (mp3)",          "type": "audio"}
+  ],
+  "sample": {
+    "judul": "Seminar Teknologi 2027", "penyelenggara": "Komunitas Digital Nusantara",
+    "deskripsi": "Seminar sehari tentang tren teknologi, karier, dan peluang usaha digital. Terbuka untuk umum, tempat terbatas.",
+    "tanggal": "2027-04-24", "jam": "08:30",
+    "tempat": "Aula Utama Kampus Contoh", "alamat": "Jl. Pendidikan No. 1, Kota Contoh",
+    "maps_url": "https://maps.google.com/?q=Monas+Jakarta",
+    "rundown": "08:30 | Registrasi\n09:00 | Pembukaan\n09:30 | Sesi 1: Tren Teknologi\n12:00 | Ishoma\n13:00 | Sesi 2: Panel Diskusi\n15:00 | Penutup",
+    "kontak": "Panitia: 0812-0000-0000",
+    "cover_foto": "https://picsum.photos/seed/seminar/1000/700",
+    "galeri": "https://picsum.photos/seed/s1/800/600\nhttps://picsum.photos/seed/s2/800/600",
+    "musik": ""
+  }
+}
