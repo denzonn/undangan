@@ -24,22 +24,27 @@ Status: ✅ selesai · 🔜 berikutnya · ⏳ nanti · 💤 ditunda (belum diput
 - [x] Meta tag Open Graph + description (preview link di WhatsApp)
 - [x] Ekspor RSVP ke CSV + ringkasan hadir/tidak/ragu di halaman kelola
 
-## Fase 4: Akun & produk 💤
-Sengaja ditunda; diputuskan setelah template siap.
-- [ ] Daftar/login, dashboard daftar undangan per pengguna
-- [ ] Hak edit lewat akun (menggantikan token di URL)
-- [ ] Pembayaran/paket (opsional)
-- [ ] Panel admin untuk pemilik (kelola pengguna & template)
+## Fase 4: Akun & produk ✅
+- [x] Daftar/login/logout (sesi, password di-hash, throttle ketat), akun dapat diblokir admin
+- [x] Dashboard `/dashboard`: daftar undangan per pengguna (kelola, edit, lihat, hapus + konfirmasi; file upload ikut terhapus)
+- [x] Hak edit lewat akun (Policy `manage`: pemilik atau admin); undangan lama berbasis token tinggal diklaim lewat `/kelola/{token}`
+- [x] Paket gratis/premium (batas undangan, galeri, musik, template premium) dengan upgrade manual lewat admin; satu tempat pemeriksaan: `App\Support\Paket`
+- [ ] Pembayaran sungguhan (gateway): **sengaja tidak dikerjakan**: tidak ada kredensial/akun merchant. Nanti cukup memanggil `users.plan = premium` setelah pembayaran sukses; aturan batas tidak perlu diubah
+- [x] Panel admin `/admin`: ringkasan, pengguna (paket, admin, blokir), semua undangan, aktif/nonaktif template; admin pertama lewat `php artisan undangan:admin <email>`
 
-## Keamanan & produksi ⏳
-- [x] CSRF di semua form, `throttle` dasar di rute buat dan RSVP
-- [ ] Anti-spam lebih ketat (captcha/honeypot) bila perlu
-- [ ] Moderasi/hapus ucapan
-- [ ] Backup `database/database.sqlite`
-- [ ] HTTPS + hosting produksi
+## Keamanan & produksi ✅
+- [x] CSRF di semua form, `throttle` per rute (bucket terpisah) di rute buat, RSVP, login, daftar
+- [x] Anti-spam: honeypot `{{honeypot}}` di keempat template, batas kiriman per undangan+IP, kiriman identik berturut-turut diabaikan (tanpa captcha eksternal)
+- [x] Moderasi ucapan: sembunyikan (`rsvps.hidden`) atau hapus dari halaman kelola
+- [x] Backup: `php artisan undangan:backup` (database + uploads, simpan N terbaru), terjadwal harian lewat scheduler
+- [x] HTTPS paksa di produksi, header keamanan dasar, panduan hosting: `deployment.md`
+- [ ] CSP penuh: **sengaja tidak dikerjakan**: template memakai CDN (AOS/Swiper/GSAP/Google Fonts)
+- [ ] Verifikasi email & reset password: belum ada (tidak diminta); tambahkan bila pengguna mulai lupa password
 
 ## Batas yang diketahui (disengaja)
-- Siapa pun bisa membuat undangan (tanpa login) dan memegang token = pemilik. Aman selama token tidak bocor; diganti akun di Fase 4.
+- Undangan lama (dibuat sebelum ada akun) masih berisi kolom `token`; token hanya untuk klaim sekali. Siapa pun yang memegang token undangan yang belum diklaim bisa mengklaimnya: klaim sebelum link bocor.
+- Daftar akun membocorkan bahwa sebuah email sudah terdaftar (pesan "Email sudah terdaftar"); login tidak. Dibatasi throttle.
+- Klaim undangan lama tidak dihitung ke batas paket.
 - SQLite cukup untuk ribuan undangan; pindah ke MySQL jika trafik tulis tinggi.
-- File upload disimpan di disk server (`storage/app/public/uploads`); belum ada kuota per pengguna atau pembersihan file yatim bila undangan dihapus. Link eksternal tetap bisa mati.
+- File upload disimpan di disk server (`storage/app/public/uploads`); file ikut terhapus saat undangan dihapus/diedit, tetapi belum ada kuota byte per pengguna (hanya batas jumlah foto per paket). Upload yang gagal di tengah request bisa meninggalkan file yatim. Link eksternal tetap bisa mati.
 - Preview langsung memuat ulang iframe tiap perubahan (cover muncul lagi); foto yang baru dipilih tampil sebagai contoh sampai disimpan.

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Invitation;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Template undangan: resources/templates/<id>/{meta.json,template.html}.
@@ -22,6 +23,14 @@ class Templates
             $out[basename(dirname($f))] = json_decode(file_get_contents($f), true);
         }
         return $out;
+    }
+
+    /** Template yang boleh dipilih untuk undangan baru (tidak dimatikan admin). Undangan lama tetap dirender lewat all(). */
+    public static function available(): array
+    {
+        $off = DB::table('template_settings')->where('enabled', false)->pluck('template')->all();
+
+        return array_diff_key(self::all(), array_flip($off));
     }
 
     /** Bersihkan satu nilai form sesuai tipe field. */
@@ -105,6 +114,8 @@ class Templates
             'guest' => $e($guest ?: 'Tamu Undangan'),
             'rsvp_action' => $preview ? '#' : $e(route('rsvp.store', $inv->slug)),
             'csrf' => '<input type="hidden" name="_token" value="' . csrf_token() . '">',
+            // Honeypot anti-bot: manusia tidak melihat/mengisinya; RsvpController mengabaikan kiriman yang terisi.
+            'honeypot' => '<div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>',
         ];
 
         foreach ($meta['fields'] as $f) {
@@ -134,7 +145,7 @@ class Templates
         $vars['countdown_iso'] = $d && ($data[$d] ?? '')
             ? $e($data[$d] . 'T' . (($t && ($data[$t] ?? '')) ? $data[$t] : '00:00') . ':00') : '';
 
-        $vars['ucapan'] = $preview ? '' : $inv->rsvps()->whereNotNull('message')->where('message', '!=', '')->latest('id')->limit(50)->get()
+        $vars['ucapan'] = $preview ? '' : $inv->rsvps()->where('hidden', false)->whereNotNull('message')->where('message', '!=', '')->latest('id')->limit(50)->get()
             ->map(fn ($r) => '<div class="ucapan"><b>' . $e($r->name) . '</b><p>' . nl2br($e($r->message)) . '</p></div>')->implode('');
 
         $opt = self::cleanOptions($inv->options, $meta);

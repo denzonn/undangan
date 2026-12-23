@@ -68,7 +68,7 @@
 <section id="rsvp" data-section="rsvp" data-aos="fade-up">
   <h2>RSVP &amp; Ucapan</h2>
   <form method="post" action="{{rsvp_action}}">
-    {{csrf}}
+    {{csrf}}{{honeypot}}
     <input name="name" placeholder="Nama" value="{{guest}}" required>
     <select name="status"><option value="hadir">Hadir</option><option value="tidak">Tidak hadir</option><option value="ragu">Masih ragu</option></select>
     <input name="guests" type="number" min="1" max="20" value="1" placeholder="Jumlah tamu">

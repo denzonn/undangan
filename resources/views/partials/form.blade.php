@@ -5,6 +5,8 @@
     $accentDefault = $hasOld ? (bool) old('accent_default') : $opt['accent'] === '';
     $input = 'mt-1 w-full rounded-lg border border-stone-300 p-2.5 font-normal';
     $kb = fn ($n) => $n / 1024 . ' MB';
+    $paket = ($inv?->user ?? auth()->user())->paket();
+    $maxG = min(config('undangan.max_gallery'), $paket['maks_galeri']);
 @endphp
 
 @if ($errors->any())
@@ -35,14 +37,15 @@
             @if (in_array($f['type'], ['textarea', 'list']))
                 <textarea id="f-{{ $k }}" name="{{ $k }}" rows="3" class="{{ $input }}">{{ $val }}</textarea>
                 @if ($f['type'] === 'list')
-                    <small class="text-stone-500">Satu link gambar per baris (https://...), maksimal {{ config('undangan.max_gallery') }}. Hapus baris untuk membuang foto.</small>
+                    <small class="text-stone-500">Satu link gambar per baris (https://...), maksimal {{ $maxG }} (paket {{ $paket['label'] }}). Hapus baris untuk membuang foto.</small>
                     <input type="file" name="{{ $k }}_files[]" data-key="{{ $k }}" multiple accept="image/jpeg,image/png,image/webp" class="mt-2 block w-full text-sm">
                     <small class="text-stone-500">Atau unggah foto (JPG/PNG/WEBP, maks. {{ $kb(config('undangan.max_image_kb')) }} per foto).</small>
                 @endif
             @elseif (in_array($f['type'], ['image', 'audio']))
-                @php $audio = $f['type'] === 'audio'; @endphp
-                <input id="f-{{ $k }}" type="text" name="{{ $k }}" value="{{ $val }}" placeholder="Tempel link https://... (opsional)" class="{{ $input }}">
-                <input type="file" name="{{ $k }}_file" data-key="{{ $k }}" accept="{{ $audio ? 'audio/mpeg' : 'image/jpeg,image/png,image/webp' }}" class="mt-2 block w-full text-sm">
+                @php $audio = $f['type'] === 'audio'; $kunci = $audio && !$paket['musik']; @endphp
+                @if ($kunci)<p class="mt-1 text-sm text-stone-500">Musik latar hanya untuk paket Premium. <a class="text-amber-800 underline" href="{{ route('paket') }}" target="_blank">Lihat paket</a></p>@endif
+                <input id="f-{{ $k }}" type="text" name="{{ $k }}" value="{{ $val }}" placeholder="Tempel link https://... (opsional)" @disabled($kunci) class="{{ $input }}">
+                <input type="file" name="{{ $k }}_file" data-key="{{ $k }}" @disabled($kunci) accept="{{ $audio ? 'audio/mpeg' : 'image/jpeg,image/png,image/webp' }}" class="mt-2 block w-full text-sm">
                 <small class="text-stone-500">Atau unggah {{ $audio ? 'MP3, maks. ' . $kb(config('undangan.max_audio_kb')) : 'JPG/PNG/WEBP, maks. ' . $kb(config('undangan.max_image_kb')) }}. File baru menggantikan link di atas.</small>
             @else
                 <input id="f-{{ $k }}" type="{{ ['date' => 'date', 'time' => 'time', 'url' => 'url'][$f['type']] ?? 'text' }}" name="{{ $k }}" value="{{ $val }}" class="{{ $input }}">

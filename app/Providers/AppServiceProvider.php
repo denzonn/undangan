@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Produksi wajib HTTPS (link, form, dan aset memakai https).
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }

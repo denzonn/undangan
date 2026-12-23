@@ -13,7 +13,7 @@
                         class="pointer-events-none h-[700px] w-[390px] origin-top-left scale-[0.4] border-0"></iframe>
             </div>
             <div class="flex flex-1 flex-col p-4">
-                <small class="uppercase text-stone-400">{{ $t['type'] }}</small>
+                <small class="uppercase text-stone-400">{{ $t['type'] }}@if (!empty($t['premium'])) <b class="text-amber-800">&middot; Premium</b>@endif</small>
                 <h3 class="mb-3 mt-1 font-semibold">{{ $t['name'] }}</h3>
                 <div class="mt-auto flex flex-col gap-2">
                     <a href="{{ route('buat', ['template' => $id]) }}"

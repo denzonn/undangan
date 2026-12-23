@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Invitation;
+use App\Models\User;
+use App\Support\Paket;
 use App\Support\Templates;
 use App\Support\Uploads;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -13,23 +16,29 @@ class InvitationController extends Controller
 {
     public function home()
     {
-        return view('home', ['templates' => Templates::all()]);
+        return view('home', ['templates' => Templates::available()]);
     }
 
     public function create(Request $request)
     {
-        $all = Templates::all();
+        $all = Templates::available();
         $tid = $request->query('template', array_key_first($all));
         abort_unless(isset($all[$tid]), 404);
+        if ($alasan = Paket::cek($request->user(), $all[$tid])) {
+            return redirect()->route('paket')->with('error', $alasan);
+        }
 
         return view('buat', ['tid' => $tid, 'meta' => $all[$tid]]);
     }
 
     public function store(Request $request)
     {
-        $all = Templates::all();
+        $all = Templates::available();
         $tid = $request->input('template');
         abort_unless(isset($all[$tid]), 404);
+        if ($alasan = Paket::cek($request->user(), $all[$tid])) {
+            return redirect()->route('paket')->with('error', $alasan);
+        }
 
         $slug = Str::slug((string) $request->input('slug'));
         $request->merge(['slug' => $slug]);
@@ -41,27 +50,43 @@ class InvitationController extends Controller
             'slug.unique' => 'Alamat link sudah dipakai, pilih yang lain.',
         ]);
 
-        [$data, $options] = $this->gather($request, $all[$tid], null);
+        [$data, $options] = $this->gather($request, $all[$tid], null, $request->user());
 
         $inv = Invitation::create([
-            'slug' => $slug, 'token' => bin2hex(random_bytes(16)), 'template' => $tid, 'data' => $data, 'options' => $options,
+            'slug' => $slug, 'user_id' => $request->user()->id, 'token' => bin2hex(random_bytes(16)), 'template' => $tid, 'data' => $data, 'options' => $options,
         ]);
 
-        return redirect()->route('kelola', $inv->token);
+        return redirect()->route('kelola', $inv->slug)->with('ok', 'Undangan dibuat.');
+    }
+
+    /** Undangan milik pengguna login (atau admin); selain itu 403, tidak ada = 404. */
+    private function owned(string $slug): Invitation
+    {
+        $inv = Invitation::where('slug', $slug)->firstOrFail();
+        Gate::authorize('manage', $inv);
+
+        return $inv;
+    }
+
+    public function dashboard(Request $request)
+    {
+        $list = $request->user()->invitations()->withCount('rsvps')->latest('id')->get();
+
+        return view('dashboard', ['list' => $list, 'templates' => Templates::all()]);
     }
 
     /** Form edit: slug dan template tidak bisa diubah. */
-    public function edit(string $token)
+    public function edit(string $slug)
     {
-        $inv = Invitation::where('token', $token)->firstOrFail();
+        $inv = $this->owned($slug);
 
         return view('edit', ['inv' => $inv, 'tid' => $inv->template, 'meta' => Templates::all()[$inv->template]]);
     }
 
-    public function update(Request $request, string $token)
+    public function update(Request $request, string $slug)
     {
-        $inv = Invitation::where('token', $token)->firstOrFail();
-        [$data, $options] = $this->gather($request, Templates::all()[$inv->template], $inv);
+        $inv = $this->owned($slug);
+        [$data, $options] = $this->gather($request, Templates::all()[$inv->template], $inv, $inv->user ?? $request->user());
 
         // File upload lama yang tidak dipakai lagi ikut dihapus.
         $old = collect($inv->data)->flatMap(fn ($v) => Uploads::in($v))->all();
@@ -71,13 +96,19 @@ class InvitationController extends Controller
             Uploads::delete($u);
         }
 
-        return redirect()->route('kelola', $inv->token)->with('ok', 'Undangan diperbarui.');
+        return redirect()->route('kelola', $inv->slug)->with('ok', 'Undangan diperbarui.');
     }
 
-    /** Akses kelola lewat token rahasia (belum ada login). */
-    public function manage(string $token)
+    public function destroy(string $slug)
     {
-        $inv = Invitation::where('token', $token)->firstOrFail();
+        $this->owned($slug)->hapus();
+
+        return redirect()->route('dashboard')->with('ok', 'Undangan dihapus.');
+    }
+
+    public function manage(string $slug)
+    {
+        $inv = $this->owned($slug);
         $rsvps = $inv->rsvps()->latest('id')->get();
         $sum = [
             'hadir' => $rsvps->where('status', 'hadir')->count(),
@@ -89,10 +120,49 @@ class InvitationController extends Controller
         return view('kelola', ['inv' => $inv, 'rsvps' => $rsvps, 'sum' => $sum]);
     }
 
-    /** Ekspor RSVP ke CSV (UTF-8 + BOM agar Excel membaca benar). */
-    public function csv(string $token)
+    /** Moderasi: hapus satu RSVP/ucapan. */
+    public function rsvpDestroy(string $slug, int $rsvp)
     {
+        $this->owned($slug)->rsvps()->findOrFail($rsvp)->delete();
+
+        return back()->with('ok', 'RSVP dihapus.');
+    }
+
+    /** Moderasi: sembunyikan/tampilkan ucapan di undangan tanpa menghapus RSVP. */
+    public function rsvpToggle(string $slug, int $rsvp)
+    {
+        $r = $this->owned($slug)->rsvps()->findOrFail($rsvp);
+        $r->update(['hidden' => !$r->hidden]);
+
+        return back()->with('ok', $r->hidden ? 'Ucapan disembunyikan dari undangan.' : 'Ucapan ditampilkan kembali.');
+    }
+
+    /** Undangan lama (dibuat dengan token, user_id null): halaman klaim. Setelah diklaim token tidak memberi akses lagi. */
+    public function claim(Request $request, string $token)
+    {
+        $inv = Invitation::where('token', $token)->whereNull('user_id')->firstOrFail();
+        if (!$request->user()) {
+            session()->put('url.intended', $request->url()); // kembali ke sini setelah login/daftar
+        }
+
+        return view('klaim', ['inv' => $inv]);
+    }
+
+    public function claimStore(Request $request, string $token)
+    {
+        // Update bersyarat user_id null: dua klaim bersamaan tidak bisa sama-sama menang.
+        $n = Invitation::where('token', $token)->whereNull('user_id')->update(['user_id' => $request->user()->id]);
+        abort_unless($n === 1, 404);
         $inv = Invitation::where('token', $token)->firstOrFail();
+
+        // ponytail: klaim tidak dihitung ke batas paket (undangan lama); tambahkan Paket::cek bila perlu.
+        return redirect()->route('kelola', $inv->slug)->with('ok', 'Undangan berhasil diklaim.');
+    }
+
+    /** Ekspor RSVP ke CSV (UTF-8 + BOM agar Excel membaca benar). */
+    public function csv(string $slug)
+    {
+        $inv = $this->owned($slug);
         $rows = $inv->rsvps()->orderBy('id')->get();
         // Cegah CSV/formula injection: sel berawalan = + - @ tab/CR diberi awalan '.
         $safe = fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : (string) $v;
@@ -157,9 +227,11 @@ class InvitationController extends Controller
     }
 
     /** Validasi + susun data & opsi dari form (buat dan edit). File upload disimpan di sini, setelah semua validasi lolos. */
-    private function gather(Request $request, array $meta, ?Invitation $inv): array
+    private function gather(Request $request, array $meta, ?Invitation $inv, User $owner): array
     {
         $cfg = config('undangan');
+        $paket = $owner->paket();
+        $maxG = min($cfg['max_gallery'], $paket['maks_galeri']);
         $img = ['file', 'mimes:jpg,jpeg,png,webp', 'max:' . $cfg['max_image_kb']];
         $rules = [
             'opt_accent' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
@@ -172,18 +244,26 @@ class InvitationController extends Controller
         foreach ($meta['fields'] as $f) {
             $k = $f['key'];
             $keys = match ($f['type']) {'image' => ["{$k}_file" => $img], 'audio' => ["{$k}_file" => ['file', 'mimes:mp3', 'max:' . $cfg['max_audio_kb']]],
-                'list' => ["{$k}_files" => ['array', 'max:' . $cfg['max_gallery']], "{$k}_files.*" => $img], default => []};
+                'list' => ["{$k}_files" => ['array', 'max:' . $maxG], "{$k}_files.*" => $img], default => []};
             foreach ($keys as $name => $r) {
                 $rules[$name] = array_merge(['nullable'], $r);
                 $attr[$name] = $f['label'];
                 $audio = $f['type'] === 'audio';
                 $msg["$name.mimes"] = $audio ? ':attribute harus berupa file MP3.' : ':attribute harus berupa gambar JPG, PNG, atau WEBP.';
-                $msg["$name.max"] = $audio ? ':attribute maksimal ' . $cfg['max_audio_kb'] / 1024 . ' MB.' : ':attribute maksimal ' . $cfg['max_image_kb'] / 1024 . ' MB per gambar (atau maksimal ' . $cfg['max_gallery'] . ' gambar).';
+                $msg["$name.max"] = $audio ? ':attribute maksimal ' . $cfg['max_audio_kb'] / 1024 . ' MB.' : ':attribute maksimal ' . $cfg['max_image_kb'] / 1024 . ' MB per gambar (atau maksimal ' . $maxG . ' gambar).';
                 $msg["$name.uploaded"] = ':attribute gagal diunggah (file terlalu besar?).';
                 $msg["$name.file"] = ':attribute harus berupa file.';
             }
         }
         $request->validate($rules, $msg, $attr);
+
+        // Musik hanya untuk paket yang mengizinkan (nilai musik yang sudah ada boleh tetap).
+        foreach ($meta['fields'] as $f) {
+            if ($f['type'] === 'audio' && !$paket['musik']
+                && ($request->file("{$f['key']}_file") || (($v = Templates::clean('audio', $request->input($f['key']))) !== '' && $v !== ($inv->data[$f['key']] ?? '')))) {
+                throw ValidationException::withMessages(["{$f['key']}_file" => "{$f['label']}: musik hanya tersedia di paket Premium."]);
+            }
+        }
 
         $own = $inv ? collect($inv->data)->flatMap(fn ($v) => Uploads::in($v))->all() : [];
         $data = [];
@@ -194,11 +274,14 @@ class InvitationController extends Controller
                 $v = Uploads::store($file, $f['type']);
             } elseif ($f['type'] === 'list' && ($files = $request->file("{$k}_files"))) {
                 $links = $v === '' ? [] : explode("\n", $v);
-                if (count($links) + count($files) > $cfg['max_gallery']) {
+                if (count($links) + count($files) > $maxG) {
                     // File yang sudah tersimpan untuk field lain di request ini dibiarkan (nama acak, tidak berbahaya).
-                    throw ValidationException::withMessages(["{$k}_files" => "{$f['label']}: maksimal {$cfg['max_gallery']} gambar."]);
+                    throw ValidationException::withMessages(["{$k}_files" => "{$f['label']}: maksimal {$maxG} gambar (paket {$paket['label']})."]);
                 }
                 $v = implode("\n", array_merge($links, array_map(fn ($u) => Uploads::store($u, 'image'), $files)));
+            }
+            if ($f['type'] === 'list' && $v !== '' && count(explode("\n", $v)) > $maxG) {
+                throw ValidationException::withMessages([$k => "{$f['label']}: maksimal {$maxG} gambar (paket {$paket['label']})."]);
             }
             $data[$k] = $v;
         }

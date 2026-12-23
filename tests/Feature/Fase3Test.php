@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Invitation;
+use App\Models\User;
 use App\Support\Templates;
 use App\Support\Uploads;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,6 +14,13 @@ use Tests\TestCase;
 class Fase3Test extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Membuat undangan wajib login; premium agar batas paket tidak mengganggu uji upload (batas paket diuji di Fase4Test).
+        $this->actingAs(User::factory()->create(['plan' => 'premium']));
+    }
 
     private function buat(array $extra = [], string $slug = 'budi-sari'): Invitation
     {
@@ -81,14 +89,18 @@ class Fase3Test extends TestCase
         $this->assertSame(0, Invitation::count());
     }
 
-    public function test_edit_hanya_lewat_token_benar_slug_dan_template_tetap(): void
+    public function test_edit_hanya_pemilik_slug_dan_template_tetap(): void
     {
         $inv = $this->buat();
-        $this->get('/kelola/salah/edit')->assertNotFound();
-        $this->put('/kelola/salah/edit', ['mempelai_pria' => 'X'])->assertNotFound();
-        $this->get("/kelola/{$inv->token}/edit")->assertOk()->assertSee('enctype="multipart/form-data"', false)->assertSee('Budi');
+        $this->get('/dashboard/salah/edit')->assertNotFound();
+        $this->put('/dashboard/salah/edit', ['mempelai_pria' => 'X'])->assertNotFound();
+        $lain = User::factory()->create();
+        $this->actingAs($lain)->get("/dashboard/{$inv->slug}/edit")->assertForbidden();
+        $this->actingAs($lain)->put("/dashboard/{$inv->slug}/edit", ['mempelai_pria' => 'X'])->assertForbidden();
+        $this->actingAs($inv->user);
+        $this->get("/dashboard/{$inv->slug}/edit")->assertOk()->assertSee('enctype="multipart/form-data"', false)->assertSee('Budi');
 
-        $this->put("/kelola/{$inv->token}/edit", ['mempelai_pria' => 'Andi', 'slug' => 'curang', 'template' => 'ulang-tahun'])->assertRedirect("/kelola/{$inv->token}");
+        $this->put("/dashboard/{$inv->slug}/edit", ['mempelai_pria' => 'Andi', 'slug' => 'curang', 'template' => 'ulang-tahun'])->assertRedirect("/dashboard/{$inv->slug}");
         $inv->refresh();
         $this->assertSame('Andi', $inv->data['mempelai_pria']);
         $this->assertSame('budi-sari', $inv->slug);
@@ -103,13 +115,13 @@ class Fase3Test extends TestCase
         $lama = basename($a->data['cover_foto']);
 
         // A mencoba memakai file milik B lewat kolom teks: ditolak (menjadi kosong), file B aman.
-        $this->put("/kelola/{$a->token}/edit", ['cover_foto' => $b->data['cover_foto'], 'cover_foto_file' => UploadedFile::fake()->image('baru.png')]);
+        $this->put("/dashboard/{$a->slug}/edit", ['cover_foto' => $b->data['cover_foto'], 'cover_foto_file' => UploadedFile::fake()->image('baru.png')]);
         $a->refresh();
         $this->assertNotSame($b->data['cover_foto'], $a->data['cover_foto']);
         Storage::disk('public')->assertMissing("uploads/$lama");
         Storage::disk('public')->assertExists('uploads/' . basename($b->data['cover_foto']));
 
-        $this->put("/kelola/{$a->token}/edit", ['cover_foto' => $b->data['cover_foto']]);
+        $this->put("/dashboard/{$a->slug}/edit", ['cover_foto' => $b->data['cover_foto']]);
         $this->assertSame('', $a->refresh()->data['cover_foto']);
         Storage::disk('public')->assertExists('uploads/' . basename($b->data['cover_foto']));
     }
@@ -171,8 +183,8 @@ class Fase3Test extends TestCase
         $inv->rsvps()->create(['name' => '-1+1', 'status' => 'tidak', 'guests' => 1, 'message' => "+cmd"]);
         $inv->rsvps()->create(['name' => 'Aman', 'status' => 'ragu', 'guests' => 1, 'message' => "\tTab"]);
 
-        $this->get('/kelola/salah/rsvp.csv')->assertNotFound();
-        $res = $this->get("/kelola/{$inv->token}/rsvp.csv")->assertOk();
+        $this->get('/dashboard/salah/rsvp.csv')->assertNotFound();
+        $res = $this->get("/dashboard/{$inv->slug}/rsvp.csv")->assertOk();
         $csv = $res->streamedContent();
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
         $this->assertStringContainsString("'=HYPERLINK", $csv);
@@ -182,7 +194,7 @@ class Fase3Test extends TestCase
         $this->assertStringContainsString("'\tTab", $csv);
         $this->assertDoesNotMatchRegularExpression('/(^|,|")[=@]/m', str_replace(["'=", "'@"], '', $csv));
 
-        $this->get("/kelola/{$inv->token}")->assertOk()->assertSee('Unduh CSV')->assertSee('Edit undangan')->assertSee('Total tamu hadir');
+        $this->get("/dashboard/{$inv->slug}")->assertOk()->assertSee('Unduh CSV')->assertSee('Edit undangan')->assertSee('Total tamu hadir');
     }
 
     public function test_file_upload_dilayani_lewat_route_cadangan(): void

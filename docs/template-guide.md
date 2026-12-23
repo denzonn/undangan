@@ -39,12 +39,14 @@ Menambah template = menambah folder `resources/templates/<id>/` berisi `meta.jso
 - `{{guest}}`: nama tamu dari `?to=Nama` (default "Tamu Undangan")
 - `{{rsvp_action}}`: alamat `action` untuk form RSVP (POST: `name`, `status` = hadir|tidak|ragu, `guests`, `message`)
 - `{{csrf}}`: wajib di dalam form RSVP (input token CSRF)
-- `{{ucapan}}`: HTML daftar ucapan yang sudah masuk
+- `{{honeypot}}`: wajib di dalam form RSVP, tepat setelah `{{csrf}}` (input tersembunyi anti-bot `website`; kiriman yang mengisinya diabaikan). Jangan diberi style/label yang membuatnya terlihat
+- `{{ucapan}}`: HTML daftar ucapan yang sudah masuk (ucapan yang disembunyikan pemilik tidak ikut)
 - `{{countdown_iso}}`: gabungan field `date` + `time` pertama, siap untuk `new Date(...)`; kosong jika tidak ada tanggal
 
 ## Opsi tampilan (wajib didukung tiap template)
 - **Warna aksen & font**: pakai `var(--accent)` (warna utama: tombol, penanda), `var(--font)` (teks) dan `var(--font-head)` (judul) di CSS. Deklarasikan nilai asli desain di `:root { --accent: ...; --font: ...; --font-head: ...; }` di dalam `<style>` template; renderer menimpanya lewat `<style>` yang disisipkan sebelum `</head>` hanya jika pengguna memilih. Tanpa opsi, tampilan = desain asli.
 - **Bagian yang bisa dimatikan**: tandai elemen dengan `data-section="nama"` (contoh: `<section id="galeri" data-section="galeri">`) dan daftarkan di `meta.json` → `"sections": {"galeri": "Galeri foto"}` (label tampil di form). Renderer MENGHAPUS elemen itu dari HTML (tag berpasangan, bersarang boleh), jadi JS template harus tahan elemen yang tidak ada (`document.getElementById('galeri')?.remove()`, cek `null` untuk `audio`/`count`). Nama yang dipakai di template yang ada: `galeri`, `hitung` (hitung mundur), `rsvp`, `musik` (bungkus `<audio>` + tombol dalam satu `<div data-section="musik">`), plus `kisah` / `rundown` bila ada.
+- **Template premium**: tambahkan `"premium": true` di `meta.json` bila template hanya untuk paket Premium (default gratis). Admin bisa menonaktifkan template dari panel `/admin/template` tanpa mengubah file.
 - **Open Graph**: `"og": {"title": "...", "description": "...", "image": "key_field_image"}`. Judul/deskripsi boleh berisi `{{key}}` (nilai di-escape otomatis; tulis `&amp;` untuk tanda `&` literal). `image` = key field bertipe `image`; upload relatif otomatis jadi URL absolut.
 
 ## Catatan

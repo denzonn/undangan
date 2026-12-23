@@ -1,5 +1,6 @@
 {
   "name": "Nikah Elegan (Sage & Emas)",
+  "premium": true,
   "type": "Pernikahan",
   "fields": [
     {"key": "mempelai_pria",   "label": "Nama panggilan mempelai pria",   "type": "text"},

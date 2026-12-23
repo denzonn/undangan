@@ -2,7 +2,7 @@
 
 return [
     // Slug yang tidak boleh dipakai undangan (bentrok dengan route/folder). Tambahkan jika membuat route baru.
-    'reserved' => ['buat', 'kelola', 'build', 'storage', 'uploads', 'api', 'up', 'admin', 'login', 'register', 'dashboard', 'index', 'preview', 'edit', 'rsvp'],
+    'reserved' => ['buat', 'kelola', 'build', 'storage', 'uploads', 'api', 'up', 'admin', 'login', 'register', 'logout', 'daftar', 'masuk', 'keluar', 'dashboard', 'paket', 'akun', 'index', 'preview', 'edit', 'rsvp', 'klaim', 'hapus'],
 
     // Font yang boleh dipilih per undangan (whitelist). kunci => [nama keluarga CSS, query Google Fonts]
     'fonts' => [
@@ -17,4 +17,18 @@ return [
     'max_image_kb' => 5120,
     'max_audio_kb' => 10240,
     'max_gallery' => 12,
+
+    // Batas paket. Template bertanda "premium": true di meta.json hanya untuk paket premium.
+    // Admin selalu diperlakukan sebagai premium.
+    'paket' => [
+        'gratis' => ['label' => 'Gratis', 'maks_undangan' => 1, 'maks_galeri' => 4, 'musik' => false],
+        'premium' => ['label' => 'Premium', 'maks_undangan' => 20, 'maks_galeri' => 12, 'musik' => true],
+    ],
+
+    // Teks cara upgrade di halaman /paket (pembayaran manual; belum ada gateway). Ganti lewat .env.
+    'kontak_upgrade' => env('UNDANGAN_KONTAK_UPGRADE', 'Hubungi admin (isi kontak di UNDANGAN_KONTAK_UPGRADE pada file .env) dengan menyebutkan email akun Anda. Setelah pembayaran dikonfirmasi, admin mengaktifkan paket Premium.'),
+
+    // Backup (php artisan undangan:backup): folder tujuan dan jumlah backup terbaru yang disimpan.
+    'backup_dir' => storage_path('backups'),
+    'backup_keep' => 7,
 ];
