@@ -3,10 +3,14 @@
 @section('content')
 @php $link = route('undangan', $inv->slug); @endphp
 <h1 class="mb-3 text-2xl font-semibold">Kelola undangan</h1>
+@if (session('ok'))
+    <p class="mb-3 rounded-lg bg-green-100 px-4 py-2.5 text-green-800">{{ session('ok') }}</p>
+@endif
 <p class="mb-5 rounded-lg bg-amber-100 px-4 py-2.5">Simpan halaman ini (bookmark). Link ini adalah satu-satunya akses untuk mengelola undangan.</p>
 
 <h3 class="mb-1 font-semibold">Link undangan</h3>
-<p class="mb-5"><a class="text-amber-800 underline" href="{{ $link }}" target="_blank">{{ $link }}</a></p>
+<p class="mb-3"><a class="text-amber-800 underline" href="{{ $link }}" target="_blank">{{ $link }}</a></p>
+<p class="mb-5"><a href="{{ route('kelola.edit', $inv->token) }}" class="inline-block rounded-lg bg-amber-800 px-5 py-2 text-white hover:bg-amber-900">Edit undangan</a></p>
 
 <h3 class="mb-1 font-semibold">Link per tamu</h3>
 <textarea id="names" rows="4" placeholder="Satu nama tamu per baris"
@@ -27,7 +31,11 @@ ta.oninput = () => {
 };
 </script>
 
-<h3 class="mb-2 font-semibold">RSVP &amp; ucapan ({{ $rsvps->count() }})</h3>
+<div class="mb-2 flex items-center justify-between">
+    <h3 class="font-semibold">RSVP &amp; ucapan ({{ $rsvps->count() }})</h3>
+    <a href="{{ route('kelola.csv', $inv->token) }}" class="rounded-lg border border-stone-300 px-3 py-1.5 text-sm hover:border-amber-800">Unduh CSV</a>
+</div>
+<p class="mb-3 text-sm text-stone-600">Hadir: <b>{{ $sum['hadir'] }}</b> &middot; Tidak hadir: <b>{{ $sum['tidak'] }}</b> &middot; Ragu: <b>{{ $sum['ragu'] }}</b> &middot; Total tamu hadir: <b>{{ $sum['tamu'] }}</b></p>
 <table class="w-full bg-white text-left">
     <tr class="border-b border-stone-200"><th class="p-2">Nama</th><th class="p-2">Status</th><th class="p-2">Jml</th><th class="p-2">Ucapan</th></tr>
     @foreach ($rsvps as $r)

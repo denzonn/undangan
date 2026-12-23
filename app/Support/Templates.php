@@ -25,19 +25,58 @@ class Templates
     }
 
     /** Bersihkan satu nilai form sesuai tipe field. */
-    public static function clean(string $type, mixed $v): string
+    public static function clean(string $type, mixed $v, ?array $own = null): string
     {
-        $v = trim((string) $v);
-        $url = fn ($u) => preg_match('#^https?://\S+$#i', $u) ? $u : '';
+        $v = is_scalar($v) ? trim((string) $v) : '';
+        // Link http(s), atau URL upload internal. $own = daftar URL upload yang boleh dipertahankan
+        // (milik undangan itu sendiri; null = bebas, dipakai untuk preview). Mencegah menunjuk/menghapus file undangan lain.
+        $url = fn ($u, $kind = null) => preg_match('#^https?://\S+$#i', $u) ? $u
+            : ($kind && Uploads::isInternal($u, $kind) && ($own === null || in_array($u, $own, true)) ? $u : '');
         return match ($type) {
             'date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : '',
             'time' => preg_match('/^\d{2}:\d{2}$/', $v) ? $v : '',
-            'url', 'image', 'audio' => $url($v),
-            'list' => implode("\n", array_filter(array_map(fn ($l) => $url(trim($l)), explode("\n", $v)))),
+            'url' => $url($v),
+            'image' => $url($v, 'image'),
+            'audio' => $url($v, 'audio'),
+            'list' => implode("\n", array_slice(array_filter(array_map(fn ($l) => $url(trim($l), 'image'), explode("\n", $v))), 0, config('undangan.max_gallery'))),
             // agenda: satu baris "JJ:MM | Judul"; maksimal 20 baris
             'agenda' => implode("\n", array_slice(array_filter(array_map(fn ($l) => mb_substr(trim($l), 0, 120), explode("\n", mb_substr($v, 0, 2000)))), 0, 20)),
             default => mb_substr($v, 0, 2000),
         };
+    }
+
+    /** Bersihkan opsi tampilan; nilai tidak valid dibuang (warna bukan #RRGGBB, font di luar whitelist, bagian tak dikenal). */
+    public static function cleanOptions(mixed $in, array $meta): array
+    {
+        $in = is_array($in) ? $in : [];
+        $accent = (string) ($in['accent'] ?? '');
+        $font = (string) ($in['font'] ?? '');
+        $off = array_map('strval', array_filter((array) ($in['off'] ?? []), 'is_scalar'));
+
+        return [
+            'accent' => preg_match('/^#[0-9a-fA-F]{6}$/', $accent) ? strtolower($accent) : '',
+            'font' => isset(config('undangan.fonts')[$font]) ? $font : '',
+            'off' => array_values(array_intersect(array_keys($meta['sections'] ?? []), $off)),
+        ];
+    }
+
+    /** Hapus semua elemen ber-data-section="nama" (beserta isinya) dari HTML template. */
+    public static function stripSection(string $html, string $name): string
+    {
+        $open = '#<(\w+)\b[^>]*\bdata-section="' . preg_quote($name, '#') . '"[^>]*>#';
+        while (preg_match($open, $html, $m, PREG_OFFSET_CAPTURE)) {
+            [$tag, $start] = [$m[1][0], $m[0][1]];
+            $depth = 0;
+            $end = strlen($html); // ponytail: tag tak tertutup = buang sampai akhir; template harus rapi
+            preg_match_all('#<(/?)' . $tag . '\b[^>]*>#i', $html, $all, PREG_SET_ORDER | PREG_OFFSET_CAPTURE, $start);
+            foreach ($all as $t) {
+                $depth += $t[1][0] === '/' ? -1 : 1;
+                if ($depth === 0) { $end = $t[0][1] + strlen($t[0][0]); break; }
+            }
+            $html = substr($html, 0, $start) . substr($html, $end);
+        }
+
+        return $html;
     }
 
     public static function tanggal(string $ymd): string
@@ -98,7 +137,39 @@ class Templates
         $vars['ucapan'] = $preview ? '' : $inv->rsvps()->whereNotNull('message')->where('message', '!=', '')->latest('id')->limit(50)->get()
             ->map(fn ($r) => '<div class="ucapan"><b>' . $e($r->name) . '</b><p>' . nl2br($e($r->message)) . '</p></div>')->implode('');
 
+        $opt = self::cleanOptions($inv->options, $meta);
         $html = file_get_contents(resource_path("templates/{$inv->template}/template.html"));
-        return preg_replace_callback('/\{\{(\w+)\}\}/', fn ($m) => $vars[$m[1]] ?? '', $html);
+        foreach ($opt['off'] as $sec) {
+            $html = self::stripSection($html, $sec);
+        }
+        $fill = fn ($s) => preg_replace_callback('/\{\{(\w+)\}\}/', fn ($m) => $vars[$m[1]] ?? '', $s);
+        $html = $fill($html);
+
+        // Sisipkan opsi tampilan + Open Graph sebelum </head>. Semua nilai di-escape / dari whitelist.
+        $head = '';
+        $font = config('undangan.fonts')[$opt['font']] ?? null;
+        if ($font) {
+            $head .= '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=' . $font[2] . '&display=swap">';
+        }
+        if ($opt['accent'] || $font) {
+            $css = ($opt['accent'] ? '--accent:' . $opt['accent'] . ';' : '')
+                . ($font ? "--font:'{$font[0]}',{$font[1]};--font-head:'{$font[0]}',{$font[1]};" : '');
+            $head .= "<style>:root{{$css}}</style>";
+        }
+        if ($og = $meta['og'] ?? null) {
+            $title = $fill($og['title'] ?? '');
+            $desc = $fill($og['description'] ?? '');
+            $img = (string) ($data[$og['image'] ?? ''] ?? '');
+            $img = $img !== '' && $img[0] === '/' ? url($img) : $img; // WhatsApp butuh URL absolut
+            $head .= '<meta name="description" content="' . $desc . '">'
+                . '<meta property="og:type" content="website">'
+                . '<meta property="og:title" content="' . $title . '">'
+                . '<meta property="og:description" content="' . $desc . '">'
+                . ($preview ? '' : '<meta property="og:url" content="' . $e(route('undangan', $inv->slug)) . '">')
+                . ($img !== '' ? '<meta property="og:image" content="' . $e($img) . '">' : '');
+        }
+        $pos = stripos($html, '</head>');
+
+        return $head === '' || $pos === false ? $html : substr_replace($html, $head, $pos, 0);
     }
 }

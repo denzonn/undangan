@@ -12,10 +12,12 @@
     {"key": "alamat",     "label": "Alamat lengkap",           "type": "textarea"},
     {"key": "maps_url",   "label": "Link Google Maps",         "type": "url"},
     {"key": "dresscode",  "label": "Dress code (opsional)",    "type": "text"},
-    {"key": "cover_foto", "label": "Link foto utama",          "type": "image"},
+    {"key": "cover_foto", "label": "Foto utama",          "type": "image"},
     {"key": "galeri",     "label": "Galeri foto",              "type": "list"},
-    {"key": "musik",      "label": "Link musik (mp3)",         "type": "audio"}
+    {"key": "musik",      "label": "Musik (mp3)",         "type": "audio"}
   ],
+  "sections": {"galeri": "Galeri foto", "hitung": "Hitung mundur", "rsvp": "RSVP & ucapan", "musik": "Musik latar"},
+  "og": {"title": "Ulang Tahun {{nama}} ke-{{umur}}", "description": "Kamu diundang ke pesta ulang tahun {{nama}}! {{tanggal}}, {{tempat}}.", "image": "cover_foto"},
   "sample": {
     "nama": "Kayla", "umur": "7", "tema": "Putri Duyung",
     "sambutan": "Ayo rayakan hari spesial Kayla bersama kami! Ada permainan seru, kue besar, dan banyak kejutan.",

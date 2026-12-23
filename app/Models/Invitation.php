@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Invitation extends Model
 {
-    protected $fillable = ['slug', 'token', 'template', 'data'];
+    protected $fillable = ['slug', 'token', 'template', 'data', 'options'];
 
-    protected $casts = ['data' => 'array'];
+    protected $casts = ['data' => 'array', 'options' => 'array'];
 
     public function rsvps()
     {

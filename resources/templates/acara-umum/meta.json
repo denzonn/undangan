@@ -12,10 +12,12 @@
     {"key": "maps_url",     "label": "Link Google Maps",          "type": "url"},
     {"key": "rundown",      "label": "Rundown (satu baris: 09:00 | Pembukaan)", "type": "agenda"},
     {"key": "kontak",       "label": "Kontak panitia (opsional)", "type": "text"},
-    {"key": "cover_foto",   "label": "Link foto/banner",          "type": "image"},
+    {"key": "cover_foto",   "label": "Foto/banner",          "type": "image"},
     {"key": "galeri",       "label": "Galeri foto",               "type": "list"},
-    {"key": "musik",        "label": "Link musik (mp3)",          "type": "audio"}
+    {"key": "musik",        "label": "Musik (mp3)",          "type": "audio"}
   ],
+  "sections": {"galeri": "Galeri foto", "rundown": "Susunan acara", "hitung": "Hitung mundur", "rsvp": "RSVP & ucapan", "musik": "Musik latar"},
+  "og": {"title": "Undangan {{judul}}", "description": "{{penyelenggara}} mengundang Anda: {{tanggal}}, {{tempat}}.", "image": "cover_foto"},
   "sample": {
     "judul": "Seminar Teknologi 2027", "penyelenggara": "Komunitas Digital Nusantara",
     "deskripsi": "Seminar sehari tentang tren teknologi, karier, dan peluang usaha digital. Terbuka untuk umum, tempat terbatas.",

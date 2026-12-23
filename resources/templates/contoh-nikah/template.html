@@ -7,28 +7,29 @@
 <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 <style>
+  :root { --accent: #b07a5b; --font: Georgia, serif; --font-head: var(--font); }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 17px/1.6 Georgia, serif; color: #3b2f2a; background: #fbf6f1; text-align: center; }
+  body { margin: 0; font: 17px/1.6 var(--font); color: #3b2f2a; background: #fbf6f1; text-align: center; }
   body.locked { overflow: hidden; }
   section { padding: 70px 22px; max-width: 560px; margin: 0 auto; }
-  h1, h2 { font-weight: normal; margin: 0 0 14px; }
+  h1, h2 { font-family: var(--font-head); font-weight: normal; margin: 0 0 14px; }
   h1 { font-size: 2.4rem; }
   #cover { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center;
            justify-content: center; color: #fff; background: #5b3b2e center/cover; padding: 24px; }
   #cover::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.45); }
   #cover > * { position: relative; }
-  #cover button, form button { background: #b07a5b; color: #fff; border: 0; padding: 12px 26px; border-radius: 30px; font: inherit; cursor: pointer; }
+  #cover button, form button { background: var(--accent); color: #fff; border: 0; padding: 12px 26px; border-radius: 30px; font: inherit; cursor: pointer; }
   .count { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
   .count div { background: #fff; border-radius: 12px; padding: 12px 14px; min-width: 66px; box-shadow: 0 2px 8px #0001; }
   .count b { display: block; font-size: 1.6rem; }
   .swiper-slide img { width: 100%; height: 320px; object-fit: cover; border-radius: 14px; }
-  a.btn { display: inline-block; margin-top: 12px; background: #b07a5b; color: #fff; padding: 10px 22px; border-radius: 30px; text-decoration: none; }
+  a.btn { display: inline-block; margin-top: 12px; background: var(--accent); color: #fff; padding: 10px 22px; border-radius: 30px; text-decoration: none; }
   form { display: grid; gap: 10px; text-align: left; }
   input, select, textarea { padding: 10px; border: 1px solid #d8c9bd; border-radius: 8px; font: inherit; width: 100%; }
   .ucapan { background: #fff; border-radius: 10px; padding: 10px 14px; margin-top: 10px; text-align: left; }
   .ucapan p { margin: 4px 0 0; }
   #music { position: fixed; right: 14px; bottom: 14px; z-index: 50; width: 44px; height: 44px; border-radius: 50%;
-           border: 0; background: #b07a5b; color: #fff; display: none; cursor: pointer; }
+           border: 0; background: var(--accent); color: #fff; display: none; cursor: pointer; }
 </style>
 </head>
 <body class="locked">
@@ -48,7 +49,7 @@
 <section data-aos="fade-up">
   <h2>{{tanggal}}</h2>
   <p>Pukul {{jam}} WIB</p>
-  <div class="count" id="count" data-to="{{countdown_iso}}">
+  <div class="count" id="count" data-section="hitung" data-to="{{countdown_iso}}">
     <div><b id="cd">0</b>Hari</div><div><b id="ch">0</b>Jam</div><div><b id="cm">0</b>Menit</div><div><b id="cs">0</b>Detik</div>
   </div>
 </section>
@@ -59,12 +60,12 @@
   <a class="btn" href="{{maps_url}}" target="_blank" rel="noopener">Buka Google Maps</a>
 </section>
 
-<section id="galeri" data-aos="zoom-in">
+<section id="galeri" data-section="galeri" data-aos="zoom-in">
   <h2>Galeri</h2>
   <div class="swiper"><div class="swiper-wrapper">{{galeri_slides}}</div><div class="swiper-pagination"></div></div>
 </section>
 
-<section id="rsvp" data-aos="fade-up">
+<section id="rsvp" data-section="rsvp" data-aos="fade-up">
   <h2>RSVP &amp; Ucapan</h2>
   <form method="post" action="{{rsvp_action}}">
     {{csrf}}
@@ -77,8 +78,10 @@
   {{ucapan}}
 </section>
 
+<div data-section="musik">
 <audio id="audio" src="{{musik}}" loop></audio>
 <button id="music" title="Musik">♪</button>
+</div>
 
 <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
@@ -91,20 +94,20 @@
     gsap.to('#cover', { yPercent: -100, duration: 1.1, ease: 'power3.inOut', onComplete: () => {
       document.getElementById('cover').remove(); document.body.classList.remove('locked'); AOS.refresh();
     }});
-    if (audio.getAttribute('src')) { audio.play().catch(() => {}); mbtn.style.display = 'block'; }
+    if (audio && audio.getAttribute('src')) { audio.play().catch(() => {}); mbtn.style.display = 'block'; }
   };
-  mbtn.onclick = () => audio.paused ? audio.play() : audio.pause();
+  if (mbtn) mbtn.onclick = () => audio.paused ? audio.play() : audio.pause();
 
   AOS.init({ duration: 800, once: true });
 
   // Galeri: sembunyikan kalau kosong
   if (document.querySelector('#galeri .swiper-slide')) {
     new Swiper('#galeri .swiper', { loop: true, autoplay: { delay: 3500 }, pagination: { el: '.swiper-pagination', clickable: true } });
-  } else document.getElementById('galeri').remove();
+  } else document.getElementById('galeri')?.remove();
 
   // Hitung mundur
-  const to = new Date(document.getElementById('count').dataset.to).getTime();
-  if (isNaN(to)) document.getElementById('count').remove(); else setInterval(() => {
+  const cEl = document.getElementById('count'), to = cEl ? new Date(cEl.dataset.to).getTime() : NaN;
+  if (isNaN(to)) cEl?.remove(); else setInterval(() => {
     let s = Math.max(0, Math.floor((to - Date.now()) / 1000));
     cd.textContent = Math.floor(s / 86400); ch.textContent = Math.floor(s % 86400 / 3600);
     cm.textContent = Math.floor(s % 3600 / 60); cs.textContent = s % 60;

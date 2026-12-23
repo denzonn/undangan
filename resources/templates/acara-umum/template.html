@@ -7,11 +7,11 @@
 <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 <style>
-  :root { --navy: #14213d; --accent: #2563eb; --soft: #eef2f8; --line: #d9e0ec; }
+  :root { --navy: #14213d; --accent: #2563eb; --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --font-head: var(--font); --soft: #eef2f8; --line: #d9e0ec; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1f2937; background: #fff; }
+  body { margin: 0; font: 16px/1.65 var(--font); color: #1f2937; background: #fff; }
   body.locked { overflow: hidden; }
-  h1, h2 { margin: 0; line-height: 1.2; color: var(--navy); }
+  h1, h2 { margin: 0; line-height: 1.2; color: var(--navy); font-family: var(--font-head); }
   h2 { font-size: 1.5rem; margin-bottom: 14px; }
   section { padding: 52px 22px; max-width: 600px; margin: 0 auto; }
   .alt { background: var(--soft); max-width: none; }
@@ -66,25 +66,25 @@
     <div><small>Waktu</small><b>{{jam}} WIB</b></div>
     <div><small>Lokasi</small><b>{{tempat}}</b><br>{{alamat}}</div>
   </div>
-  <div class="count" id="count" data-to="{{countdown_iso}}">
+  <div class="count" id="count" data-section="hitung" data-to="{{countdown_iso}}">
     <div><b id="cd">0</b>Hari</div><div><b id="ch">0</b>Jam</div><div><b id="cm">0</b>Menit</div><div><b id="cs">0</b>Detik</div>
   </div>
   <a class="btn" href="{{maps_url}}" target="_blank" rel="noopener">Buka Google Maps</a>
 </div></section>
 
-<section id="agenda" data-aos="fade-up">
+<section id="agenda" data-section="rundown" data-aos="fade-up">
   <span class="tag">Rundown</span>
   <h2>Susunan Acara</h2>
   <div style="margin-left:6px">{{rundown_agenda}}</div>
 </section>
 
-<section id="galeri" class="alt"><div class="in" data-aos="zoom-in">
+<section id="galeri" data-section="galeri" class="alt"><div class="in" data-aos="zoom-in">
   <span class="tag">Dokumentasi</span>
   <h2>Galeri</h2>
   <div class="swiper"><div class="swiper-wrapper">{{galeri_slides}}</div><div class="swiper-pagination"></div></div>
 </div></section>
 
-<section id="rsvp" data-aos="fade-up">
+<section id="rsvp" data-section="rsvp" data-aos="fade-up">
   <span class="tag">Konfirmasi</span>
   <h2>Konfirmasi Kehadiran</h2>
   <form method="post" action="{{rsvp_action}}">
@@ -99,8 +99,10 @@
   <p id="kontak" style="margin-top:24px;color:#6b7280">{{kontak}}</p>
 </section>
 
+<div data-section="musik">
 <audio id="audio" src="{{musik}}" loop></audio>
 <button id="music" title="Musik">&#9834;</button>
+</div>
 
 <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
@@ -112,21 +114,21 @@
     gsap.to('#cover', { opacity: 0, duration: .7, onComplete: () => {
       document.getElementById('cover').remove(); document.body.classList.remove('locked'); AOS.refresh();
     }});
-    if (audio.getAttribute('src')) { audio.play().catch(() => {}); mbtn.style.display = 'block'; }
+    if (audio && audio.getAttribute('src')) { audio.play().catch(() => {}); mbtn.style.display = 'block'; }
   };
-  mbtn.onclick = () => audio.paused ? audio.play() : audio.pause();
+  if (mbtn) mbtn.onclick = () => audio.paused ? audio.play() : audio.pause();
   AOS.init({ duration: 700, once: true });
 
   // Sembunyikan bagian kosong
   document.querySelectorAll('a.btn[href=""]').forEach(a => a.remove());
-  if (!document.getElementById('kontak').textContent.trim()) document.getElementById('kontak').remove();
-  if (!document.querySelector('#agenda .agenda-item')) document.getElementById('agenda').remove();
+  const kt = document.getElementById('kontak'); if (kt && !kt.textContent.trim()) kt.remove();
+  if (!document.querySelector('#agenda .agenda-item')) document.getElementById('agenda')?.remove();
   if (document.querySelector('#galeri .swiper-slide')) {
     new Swiper('#galeri .swiper', { loop: true, autoplay: { delay: 3500 }, pagination: { el: '.swiper-pagination', clickable: true } });
-  } else document.getElementById('galeri').remove();
+  } else document.getElementById('galeri')?.remove();
 
-  const to = new Date(document.getElementById('count').dataset.to).getTime();
-  if (isNaN(to)) document.getElementById('count').remove(); else setInterval(() => {
+  const cEl = document.getElementById('count'), to = cEl ? new Date(cEl.dataset.to).getTime() : NaN;
+  if (isNaN(to)) cEl?.remove(); else setInterval(() => {
     let s = Math.max(0, Math.floor((to - Date.now()) / 1000));
     cd.textContent = Math.floor(s / 86400); ch.textContent = Math.floor(s % 86400 / 3600);
     cm.textContent = Math.floor(s % 3600 / 60); cs.textContent = s % 60;

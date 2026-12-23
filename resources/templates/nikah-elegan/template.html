@@ -10,11 +10,11 @@
 <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 <style>
-  :root { --sage: #8a9a7b; --deep: #3d4a38; --gold: #b8964e; --cream: #f7f5ee; }
+  :root { --sage: #8a9a7b; --deep: #3d4a38; --accent: #b8964e; --gold: var(--accent); --font: 'Jost', sans-serif; --font-head: 'Cormorant Garamond', Georgia, serif; --cream: #f7f5ee; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 300 16px/1.75 'Jost', sans-serif; color: var(--deep); background: var(--cream); text-align: center; }
+  body { margin: 0; font: 300 16px/1.75 var(--font); color: var(--deep); background: var(--cream); text-align: center; }
   body.locked { overflow: hidden; }
-  h1, h2, h3, .serif { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; margin: 0; }
+  h1, h2, h3, .serif { font-family: var(--font-head); font-weight: 400; margin: 0; }
   h1 { font-size: 3rem; line-height: 1.1; }
   h2 { font-size: 2.1rem; color: var(--deep); margin-bottom: 6px; }
   h3 { font-size: 1.5rem; }
@@ -29,13 +29,13 @@
   #cover > * { position: relative; margin: 6px 0; }
   .frame { border: 1px solid rgba(255,255,255,.55); padding: 26px 30px; outline: 1px solid rgba(255,255,255,.3); outline-offset: 6px; }
   .btn, form button, #open { display: inline-block; background: var(--gold); color: #fff; border: 0; padding: 12px 30px; border-radius: 2px;
-         font: 400 .85rem 'Jost', sans-serif; letter-spacing: .15em; text-transform: uppercase; text-decoration: none; cursor: pointer; margin-top: 14px; }
+         font: 400 .85rem var(--font); letter-spacing: .15em; text-transform: uppercase; text-decoration: none; cursor: pointer; margin-top: 14px; }
   .couple { display: grid; gap: 34px; margin-top: 28px; }
   .couple img { width: 170px; height: 170px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--gold); margin-bottom: 10px; }
-  .amp { font: italic 2.4rem 'Cormorant Garamond', serif; color: var(--gold); }
+  .amp { font: italic 2.4rem var(--font-head); color: var(--gold); }
   .count { display: flex; gap: 10px; justify-content: center; margin: 22px 0 6px; }
   .count div { background: #fff; border: 1px solid #d6ddcc; padding: 12px 6px; width: 74px; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
-  .count b { display: block; font: 600 1.9rem 'Cormorant Garamond', serif; color: var(--sage); letter-spacing: 0; }
+  .count b { display: block; font: 600 1.9rem var(--font-head); color: var(--sage); letter-spacing: 0; }
   .card { background: #fff; border: 1px solid #d6ddcc; padding: 26px 20px; margin-top: 18px; }
   .swiper-slide img { width: 100%; height: 320px; object-fit: cover; }
   form { display: grid; gap: 10px; text-align: left; margin-top: 18px; }
@@ -81,7 +81,7 @@
   </div>
 </div></section>
 
-<section id="kisah" data-aos="fade-up">
+<section id="kisah" data-section="kisah" data-aos="fade-up">
   <p class="orn">Our Story</p>
   <h2>Kisah Kami</h2>
   <div class="line"></div>
@@ -92,7 +92,7 @@
   <p class="orn">Save the Date</p>
   <h2>{{tanggal}}</h2>
   <p>Pukul {{jam}} WIB</p>
-  <div class="count" id="count" data-to="{{countdown_iso}}">
+  <div class="count" id="count" data-section="hitung" data-to="{{countdown_iso}}">
     <div><b id="cd">0</b>Hari</div><div><b id="ch">0</b>Jam</div><div><b id="cm">0</b>Menit</div><div><b id="cs">0</b>Detik</div>
   </div>
   <div class="card">
@@ -102,13 +102,13 @@
   </div>
 </div></section>
 
-<section id="galeri" data-aos="zoom-in">
+<section id="galeri" data-section="galeri" data-aos="zoom-in">
   <p class="orn">Gallery</p>
   <h2>Galeri</h2>
   <div class="swiper" style="margin-top:18px"><div class="swiper-wrapper">{{galeri_slides}}</div><div class="swiper-pagination"></div></div>
 </section>
 
-<section id="rsvp" class="alt"><div class="in" data-aos="fade-up">
+<section id="rsvp" data-section="rsvp" class="alt"><div class="in" data-aos="fade-up">
   <p class="orn">RSVP</p>
   <h2>Konfirmasi &amp; Ucapan</h2>
   <form method="post" action="{{rsvp_action}}">
@@ -124,8 +124,10 @@
 
 <footer style="padding:30px 24px 60px"><p class="serif" style="font-size:1.4rem">{{mempelai_pria}} &amp; {{mempelai_wanita}}</p></footer>
 
+<div data-section="musik">
 <audio id="audio" src="{{musik}}" loop></audio>
 <button id="music" title="Musik">&#9834;</button>
+</div>
 
 <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
@@ -137,21 +139,21 @@
     gsap.to('#cover', { opacity: 0, scale: 1.08, duration: 1, ease: 'power2.inOut', onComplete: () => {
       document.getElementById('cover').remove(); document.body.classList.remove('locked'); AOS.refresh();
     }});
-    if (audio.getAttribute('src')) { audio.play().catch(() => {}); mbtn.style.display = 'block'; }
+    if (audio && audio.getAttribute('src')) { audio.play().catch(() => {}); mbtn.style.display = 'block'; }
   };
-  mbtn.onclick = () => audio.paused ? audio.play() : audio.pause();
+  if (mbtn) mbtn.onclick = () => audio.paused ? audio.play() : audio.pause();
   AOS.init({ duration: 800, once: true });
 
   // Sembunyikan bagian kosong
   document.querySelectorAll('img[src=""]').forEach(i => i.remove());
   document.querySelectorAll('a.btn[href=""]').forEach(a => a.remove());
-  if (!document.querySelector('#kisah p:last-child').textContent.trim()) document.getElementById('kisah').remove();
+  if (!document.querySelector('#kisah p:last-child')?.textContent.trim()) document.getElementById('kisah')?.remove();
   if (document.querySelector('#galeri .swiper-slide')) {
     new Swiper('#galeri .swiper', { loop: true, autoplay: { delay: 3500 }, pagination: { el: '.swiper-pagination', clickable: true } });
-  } else document.getElementById('galeri').remove();
+  } else document.getElementById('galeri')?.remove();
 
-  const to = new Date(document.getElementById('count').dataset.to).getTime();
-  if (isNaN(to)) document.getElementById('count').remove(); else setInterval(() => {
+  const cEl = document.getElementById('count'), to = cEl ? new Date(cEl.dataset.to).getTime() : NaN;
+  if (isNaN(to)) cEl?.remove(); else setInterval(() => {
     let s = Math.max(0, Math.floor((to - Date.now()) / 1000));
     cd.textContent = Math.floor(s / 86400); ch.textContent = Math.floor(s % 86400 / 3600);
     cm.textContent = Math.floor(s % 3600 / 60); cs.textContent = s % 60;

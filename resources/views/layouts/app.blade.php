@@ -10,7 +10,7 @@
     <header class="border-b border-stone-200 bg-white px-5 py-3.5">
         <a href="{{ route('home') }}" class="font-semibold text-amber-800">💌 {{ config('app.name') }}</a>
     </header>
-    <main class="mx-auto max-w-3xl px-4 pb-16 pt-6">
+    <main class="mx-auto @yield('width', 'max-w-3xl') px-4 pb-16 pt-6">
         @yield('content')
     </main>
 </body>

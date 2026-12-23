@@ -44,7 +44,7 @@
     },
     {
       "key": "cover_foto",
-      "label": "Link foto cover",
+      "label": "Foto cover",
       "type": "image"
     },
     {
@@ -54,10 +54,12 @@
     },
     {
       "key": "musik",
-      "label": "Link musik (mp3)",
+      "label": "Musik (mp3)",
       "type": "audio"
     }
   ],
+  "sections": {"galeri": "Galeri foto", "hitung": "Hitung mundur", "rsvp": "RSVP & ucapan", "musik": "Musik latar"},
+  "og": {"title": "Undangan Pernikahan {{mempelai_pria}} &amp; {{mempelai_wanita}}", "description": "Kami mengundang Anda ke pernikahan kami: {{tanggal}}, {{tempat}}.", "image": "cover_foto"},
   "sample": {
     "mempelai_pria": "Budi",
     "mempelai_wanita": "Sari",
